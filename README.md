@@ -78,3 +78,7 @@ flutter run \
 ```
 
 Without Stripe configuration, the app uses a demo payment simulator.
+
+## Live demo
+
+- https://swaplly.vercel.app
