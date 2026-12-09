@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'services/supabase_service.dart';
 import 'views/screens/main_shell.dart';
@@ -12,8 +13,12 @@ import 'services/notification_service.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SupabaseService.initialize();
-  await LocalDbService.instance.initialize();
-  await NotificationService.instance.initialize();
+  // sqflite and flutter_local_notifications have no web implementations —
+  // skip them on web so the web demo can boot (mobile behaviour unchanged).
+  if (!kIsWeb) {
+    await LocalDbService.instance.initialize();
+    await NotificationService.instance.initialize();
+  }
   await StripePaymentService.ensureStripeConfigured();
   runApp(const MyApp());
 }
