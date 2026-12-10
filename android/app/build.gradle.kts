@@ -52,6 +52,10 @@ android {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
+            // R8 strips flutter_stripe's push-provisioning classes and fails
+            // the build; disable minification for this demo APK.
+            isMinifyEnabled = false
+            isShrinkResources = false
         }
     }
 }
