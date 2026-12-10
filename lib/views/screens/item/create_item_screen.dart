@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:developer';
 import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
@@ -233,7 +234,7 @@ class _CreateItemScreenState extends State<CreateItemScreen> {
       if (imageRef.startsWith('http')) {
         _existingImageUrls.add(imageRef);
       } else {
-        if (File(imageRef).existsSync()) {
+        if (!kIsWeb && File(imageRef).existsSync()) {
           _images.add(XFile(imageRef));
         }
       }
@@ -458,16 +459,18 @@ class _CreateItemScreenState extends State<CreateItemScreen> {
         double? height,
         BoxFit fit = BoxFit.cover,
       }) {
-    final file = File(path);
-    if (file.existsSync()) {
-      return Image.file(
-        file,
-        width: width,
-        height: height,
-        fit: fit,
-        errorBuilder: (_, __, ___) =>
-        const Icon(Icons.broken_image, size: 50),
-      );
+    if (!kIsWeb) {
+      final file = File(path);
+      if (file.existsSync()) {
+        return Image.file(
+          file,
+          width: width,
+          height: height,
+          fit: fit,
+          errorBuilder: (_, __, ___) =>
+          const Icon(Icons.broken_image, size: 50),
+        );
+      }
     }
 
     if (path.startsWith('http')) {

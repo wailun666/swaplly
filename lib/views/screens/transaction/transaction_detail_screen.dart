@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'dart:io';
@@ -953,18 +954,27 @@ class _Thumb extends StatelessWidget {
         ),
       );
     }
-    return Image.file(
-      File(url!),
-      width: size,
-      height: size,
-      fit: BoxFit.cover,
-      errorBuilder: (_, __, ___) => Container(
+    if (!kIsWeb) {
+      return Image.file(
+        File(url!),
         width: size,
         height: size,
-        color: Colors.grey[200],
-        alignment: Alignment.center,
-        child: const Icon(Icons.broken_image, color: Colors.grey),
-      ),
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => Container(
+          width: size,
+          height: size,
+          color: Colors.grey[200],
+          alignment: Alignment.center,
+          child: const Icon(Icons.broken_image, color: Colors.grey),
+        ),
+      );
+    }
+    return Container(
+      width: size,
+      height: size,
+      color: Colors.grey[200],
+      alignment: Alignment.center,
+      child: const Icon(Icons.broken_image, color: Colors.grey),
     );
   }
 }

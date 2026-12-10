@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -49,6 +50,12 @@ class LocalDraftRepository {
   }
 
   Future<List<String>> _sanitizeImageUrls(List<String> imageUrls) async {
+    // No local filesystem on the web — keep only remote/asset references.
+    if (kIsWeb) {
+      return imageUrls
+          .where((p) => p.startsWith('http') || p.startsWith('assets/'))
+          .toList(growable: false);
+    }
     final tempDir = await getTemporaryDirectory();
     final appDir = await getApplicationDocumentsDirectory();
     return imageUrls.where((imagePath) {

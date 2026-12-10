@@ -2,6 +2,7 @@ import 'dart:developer';
 import 'dart:io';
 import 'dart:convert';
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:intl/intl.dart';
@@ -698,10 +699,13 @@ class _ItemDetailsScreenState extends State<ItemDetailsScreen> {
     final trimmed = imagePath.trim();
     if (trimmed.isEmpty) return null;
 
-    final file = File(trimmed);
-
-    if (file.existsSync()) {
-      return FileImage(file);
+    // dart:io File does not exist on the web; probe the filesystem only on
+    // native platforms.
+    if (!kIsWeb) {
+      final file = File(trimmed);
+      if (file.existsSync()) {
+        return FileImage(file);
+      }
     }
 
     if (trimmed.startsWith('assets/')) {
@@ -721,17 +725,18 @@ class _ItemDetailsScreenState extends State<ItemDetailsScreen> {
         double? height,
         BoxFit fit = BoxFit.cover,
       }) {
-    final file = File(path);
-
-    if (file.existsSync()) {
-      return Image.file(
-        file,
-        width: width,
-        height: height,
-        fit: fit,
-        errorBuilder: (_, __, ___) =>
-        const Icon(Icons.broken_image, size: 50),
-      );
+    if (!kIsWeb) {
+      final file = File(path);
+      if (file.existsSync()) {
+        return Image.file(
+          file,
+          width: width,
+          height: height,
+          fit: fit,
+          errorBuilder: (_, __, ___) =>
+          const Icon(Icons.broken_image, size: 50),
+        );
+      }
     }
 
     if (path.startsWith('assets/')) {

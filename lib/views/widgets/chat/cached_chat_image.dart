@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../../../services/chat_media_cache_service.dart';
@@ -35,7 +36,9 @@ class _CachedChatImageState extends State<CachedChatImage> {
   }
 
   Future<void> _loadImage() async {
-    if (widget.cachedPath != null) {
+    // Filesystem media cache is unavailable on the web; the widget falls
+    // back to the network image below.
+    if (!kIsWeb && widget.cachedPath != null) {
       final file = await ChatMediaCacheService.instance
           .getCachedMedia(widget.cachedPath);
       if (file != null && mounted) {

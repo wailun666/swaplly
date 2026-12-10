@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -420,7 +421,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                         imageProvider = NetworkImage(
                                           '$networkUrl?t=${DateTime.now().millisecondsSinceEpoch}',
                                         );
-                                      } else if (localPath != null) {
+                                      } else if (!kIsWeb && localPath != null) {
                                         imageProvider = FileImage(File(localPath));
                                       }
 

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:intl/intl.dart';
@@ -1336,11 +1337,14 @@ Widget _buildImage(String? url) {
       errorBuilder: (_, __, ___) => const Icon(Icons.broken_image),
     );
   }
-  return Image.file(
-    File(url),
-    fit: BoxFit.cover,
-    errorBuilder: (_, __, ___) => const Icon(Icons.broken_image),
-  );
+  if (!kIsWeb) {
+    return Image.file(
+      File(url),
+      fit: BoxFit.cover,
+      errorBuilder: (_, __, ___) => const Icon(Icons.broken_image),
+    );
+  }
+  return const Icon(Icons.broken_image);
 }
 
 Widget _buildEmptyState(IconData icon, String message) {

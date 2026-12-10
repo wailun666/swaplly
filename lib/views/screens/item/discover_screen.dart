@@ -2,6 +2,7 @@ import 'dart:developer';
 import 'dart:async';
 import 'dart:io';
 import '../../../services/supabase_service.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:bubble_tab_indicator/bubble_tab_indicator.dart';
 import 'package:swaply/models/item_listing.dart';
@@ -575,13 +576,16 @@ class _ItemCardState extends State<ItemCard> {
         errorBuilder: (_, __, ___) => const Icon(Icons.broken_image, size: 50),
       );
     }
-    return Image.file(
-      File(url),
-      height: 120,
-      width: double.infinity,
-      fit: BoxFit.cover,
-      errorBuilder: (_, __, ___) => const Icon(Icons.broken_image, size: 50),
-    );
+    if (!kIsWeb) {
+      return Image.file(
+        File(url),
+        height: 120,
+        width: double.infinity,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => const Icon(Icons.broken_image, size: 50),
+      );
+    }
+    return const Icon(Icons.broken_image, size: 50);
   }
 
   Future<void> _toggleFavourite() async {
