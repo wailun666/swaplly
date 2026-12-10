@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_stripe/flutter_stripe.dart';
 import 'package:http/http.dart' as http;
@@ -54,6 +55,12 @@ class StripePaymentService {
   }
 
   static Future<void> ensureStripeConfigured() async {
+    // Stripe's Payment Sheet is native-only; configuring it on the web
+    // throws before the app can render. The web build falls back to the
+    // built-in payment simulator instead.
+    if (kIsWeb) {
+      return;
+    }
     if (!AppConfig.hasStripePublishableKey) {
       return;
     }
