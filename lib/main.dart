@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:sqflite/sqflite.dart' show databaseFactory;
+import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 import 'services/supabase_service.dart';
 import 'views/screens/main_shell.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -13,10 +15,14 @@ import 'services/notification_service.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SupabaseService.initialize();
-  // sqflite and flutter_local_notifications have no web implementations —
-  // skip them on web so the web demo can boot (mobile behaviour unchanged).
+  if (kIsWeb) {
+    // Real SQLite (WebAssembly) in the browser so the offline caches
+    // (transactions, chats, favourites, drafts) work like on mobile.
+    databaseFactory = databaseFactoryFfiWeb;
+  }
+  await LocalDbService.instance.initialize();
+  // flutter_local_notifications has no web implementation — skip on web.
   if (!kIsWeb) {
-    await LocalDbService.instance.initialize();
     await NotificationService.instance.initialize();
   }
   await StripePaymentService.ensureStripeConfigured();
